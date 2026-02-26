@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sage Protocol Logo Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #FAF8F5;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: #3D3B38;
+            font-size: 2rem;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #8A8580;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 40px;
+            align-items: start;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .preview-section {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .preview-label {
+            font-size: 0.875rem;
+            color: #8A8580;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        #logo-preview {
+            width: 100%;
+            max-width: 400px;
+            aspect-ratio: 1;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+        }
+
+        #logo-preview svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .controls-section {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        .control-group {
+            margin-bottom: 28px;
+        }
+
+        .control-group:last-of-type {
+            margin-bottom: 24px;
+        }
+
+        .control-label {
+            display: block;
+            font-weight: 600;
+            color: #3D3B38;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+        }
+
+        .color-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .color-swatch {
+            aspect-ratio: 1;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .color-swatch:hover {
+            transform: scale(1.08);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .color-swatch.selected {
+            border-color: #3D3B38;
+        }
+
+        .color-swatch.selected::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 12px;
+            height: 12px;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+
+        .color-swatch[data-color="#FAF8F5"].selected::after,
+        .color-swatch[data-color="#F1E5D3"].selected::after,
+        .color-swatch[data-color="#E8EFE7"].selected::after,
+        .color-swatch[data-color="#E5E0D8"].selected::after,
+        .color-swatch[data-color="#F5E8E3"].selected::after {
+            background: #3D3B38;
+        }
+
+        .color-category {
+            font-size: 0.7rem;
+            color: #8A8580;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 12px;
+            margin-bottom: 8px;
+        }
+
+        .color-category:first-of-type {
+            margin-top: 0;
+        }
+
+        .download-btn {
+            width: 100%;
+            padding: 16px 24px;
+            background: linear-gradient(135deg, #7A9276, #5A6E57);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(90, 110, 87, 0.4);
+        }
+
+        .download-btn:active {
+            transform: translateY(0);
+        }
+
+        .download-btn svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .size-options {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .size-btn {
+            flex: 1;
+            padding: 10px;
+            background: #F1E5D3;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #3D3B38;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .size-btn:hover {
+            background: #E5E0D8;
+        }
+
+        .size-btn.selected {
+            border-color: #5A6E57;
+            background: #E8EFE7;
+        }
+
+        .current-colors {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #E5E0D8;
+        }
+
+        .current-color {
+            flex: 1;
+            text-align: center;
+        }
+
+        .current-color-preview {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            margin: 0 auto 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .current-color-label {
+            font-size: 0.7rem;
+            color: #8A8580;
+            text-transform: uppercase;
+        }
+
+        .current-color-hex {
+            font-size: 0.8rem;
+            color: #3D3B38;
+            font-weight: 500;
+            font-family: monospace;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #8A8580;
+            font-size: 0.85rem;
+        }
+
+        .footer a {
+            color: #7A9276;
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Sage Protocol Logo Generator</h1>
+        <p class="subtitle">Create custom color variations using official brand colors</p>
+
+        <div class="main-content">
+            <div class="preview-section">
+                <span class="preview-label">Preview</span>
+                <div id="logo-preview"></div>
+            </div>
+
+            <div class="controls-section">
+                <div class="control-group">
+                    <label class="control-label">Background Color</label>
+                    <div class="color-category">Sage Greens</div>
+                    <div class="color-grid" id="bg-sage">
+                        <div class="color-swatch" data-color="#E8EFE7" data-target="bg" style="background: #E8EFE7" title="Sage 100"></div>
+                        <div class="color-swatch" data-color="#C5D4C3" data-target="bg" style="background: #C5D4C3" title="Sage 200"></div>
+                        <div class="color-swatch selected" data-color="#9CAF99" data-target="bg" style="background: #9CAF99" title="Sage 400"></div>
+                        <div class="color-swatch" data-color="#8A9E87" data-target="bg" style="background: #8A9E87" title="Sage 500"></div>
+                        <div class="color-swatch" data-color="#7A9276" data-target="bg" style="background: #7A9276" title="Sage 600"></div>
+                        <div class="color-swatch" data-color="#5A6E57" data-target="bg" style="background: #5A6E57" title="Sage 800"></div>
+                    </div>
+                    <div class="color-category">Terracotta</div>
+                    <div class="color-grid" id="bg-terracotta">
+                        <div class="color-swatch" data-color="#F5E8E3" data-target="bg" style="background: #F5E8E3" title="Terracotta 100"></div>
+                        <div class="color-swatch" data-color="#B87457" data-target="bg" style="background: #B87457" title="Terracotta 400"></div>
+                        <div class="color-swatch" data-color="#A5624A" data-target="bg" style="background: #A5624A" title="Terracotta 500"></div>
+                        <div class="color-swatch" data-color="#8B5240" data-target="bg" style="background: #8B5240" title="Terracotta 600"></div>
+                    </div>
+                    <div class="color-category">Neutrals</div>
+                    <div class="color-grid" id="bg-neutrals">
+                        <div class="color-swatch" data-color="#F1E5D3" data-target="bg" style="background: #F1E5D3" title="Cream"></div>
+                        <div class="color-swatch" data-color="#FAF8F5" data-target="bg" style="background: #FAF8F5" title="Warm White"></div>
+                        <div class="color-swatch" data-color="#E5E0D8" data-target="bg" style="background: #E5E0D8" title="Stone"></div>
+                        <div class="color-swatch" data-color="#8A8580" data-target="bg" style="background: #8A8580" title="Warm Gray"></div>
+                        <div class="color-swatch" data-color="#3D3B38" data-target="bg" style="background: #3D3B38" title="Charcoal"></div>
+                        <div class="color-swatch" data-color="#2A2826" data-target="bg" style="background: #2A2826" title="Dark Charcoal"></div>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label class="control-label">Pillar Color</label>
+                    <div class="color-category">Sage Greens</div>
+                    <div class="color-grid">
+                        <div class="color-swatch" data-color="#E8EFE7" data-target="pillar" style="background: #E8EFE7" title="Sage 100"></div>
+                        <div class="color-swatch" data-color="#C5D4C3" data-target="pillar" style="background: #C5D4C3" title="Sage 200"></div>
+                        <div class="color-swatch" data-color="#9CAF99" data-target="pillar" style="background: #9CAF99" title="Sage 400"></div>
+                        <div class="color-swatch" data-color="#8A9E87" data-target="pillar" style="background: #8A9E87" title="Sage 500"></div>
+                        <div class="color-swatch" data-color="#7A9276" data-target="pillar" style="background: #7A9276" title="Sage 600"></div>
+                        <div class="color-swatch" data-color="#5A6E57" data-target="pillar" style="background: #5A6E57" title="Sage 800"></div>
+                    </div>
+                    <div class="color-category">Terracotta</div>
+                    <div class="color-grid">
+                        <div class="color-swatch" data-color="#F5E8E3" data-target="pillar" style="background: #F5E8E3" title="Terracotta 100"></div>
+                        <div class="color-swatch" data-color="#B87457" data-target="pillar" style="background: #B87457" title="Terracotta 400"></div>
+                        <div class="color-swatch" data-color="#A5624A" data-target="pillar" style="background: #A5624A" title="Terracotta 500"></div>
+                        <div class="color-swatch" data-color="#8B5240" data-target="pillar" style="background: #8B5240" title="Terracotta 600"></div>
+                    </div>
+                    <div class="color-category">Neutrals</div>
+                    <div class="color-grid">
+                        <div class="color-swatch selected" data-color="#F1E5D3" data-target="pillar" style="background: #F1E5D3" title="Cream"></div>
+                        <div class="color-swatch" data-color="#FAF8F5" data-target="pillar" style="background: #FAF8F5" title="Warm White"></div>
+                        <div class="color-swatch" data-color="#E5E0D8" data-target="pillar" style="background: #E5E0D8" title="Stone"></div>
+                        <div class="color-swatch" data-color="#8A8580" data-target="pillar" style="background: #8A8580" title="Warm Gray"></div>
+                        <div class="color-swatch" data-color="#3D3B38" data-target="pillar" style="background: #3D3B38" title="Charcoal"></div>
+                        <div class="color-swatch" data-color="#2A2826" data-target="pillar" style="background: #2A2826" title="Dark Charcoal"></div>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label class="control-label">Export Size</label>
+                    <div class="size-options">
+                        <button class="size-btn" data-size="512">512px</button>
+                        <button class="size-btn selected" data-size="1024">1024px</button>
+                        <button class="size-btn" data-size="2048">2048px</button>
+                    </div>
+                </div>
+
+                <button class="download-btn" id="download-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="7 10 12 15 17 10"/>
+                        <line x1="12" y1="15" x2="12" y2="3"/>
+                    </svg>
+                    Download SVG
+                </button>
+
+                <div class="current-colors">
+                    <div class="current-color">
+                        <div class="current-color-preview" id="current-bg"></div>
+                        <div class="current-color-label">Background</div>
+                        <div class="current-color-hex" id="current-bg-hex">#9CAF99</div>
+                    </div>
+                    <div class="current-color">
+                        <div class="current-color-preview" id="current-pillar"></div>
+                        <div class="current-color-label">Pillar</div>
+                        <div class="current-color-hex" id="current-pillar-hex">#F1E5D3</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <p class="footer">
+            Sage Protocol Logo Generator &bull;
+            <a href="https://sage-branding-kit.netlify.app" target="_blank">Brand Guidelines</a>
+        </p>
+    </div>
+
+    <script>
+        // State
+        let bgColor = '#9CAF99';
+        let pillarColor = '#F1E5D3';
+        let exportSize = 1024;
+
+        // Generate SVG markup using exact paths from original Sage logo
+        function generateSVG(size = 1024) {
+            const scale = size / 344;
+            return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 341" width="${size}" height="${size}">
+  <!-- Background -->
+  <rect width="344" height="341" fill="${bgColor}"/>
+
+  <!-- Top bar (abacus) -->
+  <rect fill="${pillarColor}" x="84.17" y="77.15" width="174.82" height="20.98" rx="10.36"/>
+
+  <!-- Main pillar body with scrolls -->
+  <path fill="${pillarColor}" d="
+    M 171.58 107.13
+    Q 230.86 107.14 233.50 107.14
+    C 248.38 107.17 255.52 125.79 242.44 134.37
+    C 234.30 139.71 223.49 137.27 218.50 128.67
+    A 1.14 1.14 0.0 0 0 217.52 128.11
+    L 214.33 128.11
+    A 0.70 0.69 0.0 0 0 213.63 128.80
+    L 213.62 247.60
+    A 0.56 0.56 0.0 0 0 214.27 248.15
+    Q 214.55 248.11 224.97 248.14
+    Q 232.95 248.17 235.68 255.01
+    C 237.77 260.27 235.04 266.08 229.74 268.43
+    Q 228.01 269.19 223.21 269.15
+    Q 221.71 269.14 171.57 269.13
+    Q 121.43 269.13 119.93 269.14
+    Q 115.13 269.18 113.40 268.42
+    C 108.10 266.07 105.37 260.26 107.46 255.00
+    Q 110.19 248.16 118.17 248.13
+    Q 128.59 248.10 128.87 248.14
+    A 0.56 0.56 0.0 0 0 129.52 247.59
+    L 129.53 128.79
+    A 0.70 0.69 0.0 0 0 128.83 128.10
+    L 125.64 128.10
+    A 1.14 1.14 0.0 0 0 124.66 128.66
+    C 119.67 137.26 108.86 139.70 100.72 134.36
+    C 87.64 125.78 94.78 107.16 109.66 107.13
+    Q 112.31 107.13 171.58 107.13
+    Z
+    M 155.3115 150.9987
+    A 6.40 6.40 0.0 0 0 148.9004 144.6099
+    L 148.7004 144.6102
+    A 6.40 6.40 0.0 0 0 142.3115 151.0214
+    L 142.4485 229.4813
+    A 6.40 6.40 0.0 0 0 148.8596 235.8701
+    L 149.0596 235.8698
+    A 6.40 6.40 0.0 0 0 155.4485 229.4586
+    L 155.3115 150.9987
+    Z
+    M 178.00 150.91
+    A 6.33 6.33 0.0 0 0 171.67 144.58
+    L 171.45 144.58
+    A 6.33 6.33 0.0 0 0 165.12 150.91
+    L 165.12 229.59
+    A 6.33 6.33 0.0 0 0 171.45 235.92
+    L 171.67 235.92
+    A 6.33 6.33 0.0 0 0 178.00 229.59
+    L 178.00 150.91
+    Z
+    M 200.75 150.97
+    A 6.39 6.39 0.0 0 0 194.36 144.58
+    L 194.14 144.58
+    A 6.39 6.39 0.0 0 0 187.75 150.97
+    L 187.75 229.51
+    A 6.39 6.39 0.0 0 0 194.14 235.90
+    L 194.36 235.90
+    A 6.39 6.39 0.0 0 0 200.75 229.51
+    L 200.75 150.97
+    Z"
+  />
+
+  <!-- Three flutes (channels showing background) -->
+  <rect fill="${bgColor}" x="-6.50" y="-45.63" transform="translate(148.88,190.24) rotate(-0.1)" width="13.00" height="91.26" rx="6.40"/>
+  <rect fill="${bgColor}" x="165.12" y="144.58" width="12.88" height="91.34" rx="6.33"/>
+  <rect fill="${bgColor}" x="187.75" y="144.58" width="13.00" height="91.32" rx="6.39"/>
+</svg>`;
+        }
+
+        // Update preview
+        function updatePreview() {
+            document.getElementById('logo-preview').innerHTML = generateSVG(400);
+            document.getElementById('current-bg').style.background = bgColor;
+            document.getElementById('current-pillar').style.background = pillarColor;
+            document.getElementById('current-bg-hex').textContent = bgColor;
+            document.getElementById('current-pillar-hex').textContent = pillarColor;
+        }
+
+        // Download SVG
+        function downloadSVG() {
+            const svgContent = generateSVG(exportSize);
+            const blob = new Blob([svgContent], { type: 'image/svg+xml' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `sage-logo-${bgColor.slice(1)}-${pillarColor.slice(1)}-${exportSize}px.svg`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Event listeners for color swatches
+        document.querySelectorAll('.color-swatch').forEach(swatch => {
+            swatch.addEventListener('click', () => {
+                const color = swatch.dataset.color;
+                const target = swatch.dataset.target;
+
+                if (target === 'bg') {
+                    bgColor = color;
+                    document.querySelectorAll('.color-swatch[data-target="bg"]').forEach(s => s.classList.remove('selected'));
+                } else {
+                    pillarColor = color;
+                    document.querySelectorAll('.color-swatch[data-target="pillar"]').forEach(s => s.classList.remove('selected'));
+                }
+
+                swatch.classList.add('selected');
+                updatePreview();
+            });
+        });
+
+        // Event listeners for size buttons
+        document.querySelectorAll('.size-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                exportSize = parseInt(btn.dataset.size);
+                document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+            });
+        });
+
+        // Download button
+        document.getElementById('download-btn').addEventListener('click', downloadSVG);
+
+        // Initial render
+        updatePreview();
+    </script>
+</body>
+</html>
